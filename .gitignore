@@ -1,0 +1,34 @@
+# ─── Secrets (NEVER commit) ──────────────────────────────────────────────────
+.env
+.env.local
+.env.*.local
+**/.env
+**/.env.local
+!.env.example
+
+# ─── Node ────────────────────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+*.log
+
+# ─── Hardhat ─────────────────────────────────────────────────────────────────
+artifacts/
+cache/
+typechain-types/
+ignition/deployments/
+
+# ─── Next.js / frontend ──────────────────────────────────────────────────────
+frontend/.next/
+frontend/out/
+frontend/build/
+frontend/next-env.d.ts
+frontend/.vercel
+
+# ─── Misc ────────────────────────────────────────────────────────────────────
+.DS_Store
+coverage/
+*.tsbuildinfo
+.idea/
+.vscode/

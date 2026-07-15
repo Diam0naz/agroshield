@@ -1,0 +1,44 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, sans-serif;
+}
+
+body {
+  @apply bg-soil-900 text-soil-50 antialiased;
+  background-image:
+    radial-gradient(60rem 60rem at 80% -10%, rgba(46, 158, 91, 0.12), transparent),
+    radial-gradient(50rem 50rem at -10% 20%, rgba(43, 127, 196, 0.1), transparent);
+  min-height: 100vh;
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold
+      transition disabled:cursor-not-allowed disabled:opacity-40;
+  }
+  .btn-primary {
+    @apply btn bg-leaf-500 text-white hover:bg-leaf-600;
+  }
+  .btn-ghost {
+    @apply btn border border-white/15 bg-white/5 text-soil-50 hover:bg-white/10;
+  }
+  .input {
+    @apply w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white
+      outline-none placeholder:text-white/30 focus:border-leaf-500;
+  }
+  .label {
+    @apply mb-1.5 block text-xs font-medium uppercase tracking-wide text-white/50;
+  }
+  .stat {
+    @apply text-2xl font-bold tabular-nums text-white;
+  }
+  .pill {
+    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+}

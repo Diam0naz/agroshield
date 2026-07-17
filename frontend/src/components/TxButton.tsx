@@ -7,23 +7,36 @@ const LABELS: Record<string, string> = {
   confirming: "Confirming…",
 };
 
+/** Variants map to the handoff's action colors: indigo (primary), purple (underwriter), blue (oracle). */
+const VARIANTS = {
+  primary: "btn-primary",
+  violet: "btn-violet",
+  info: "btn-info",
+  ghost: "btn-ghost",
+} as const;
+
 export function TxButton({
   status,
   onClick,
   disabled,
   children,
   variant = "primary",
+  className = "",
 }: {
   status: "idle" | "signing" | "confirming" | "confirmed" | "error";
   onClick: () => void;
   disabled?: boolean;
   children: ReactNode;
-  variant?: "primary" | "ghost";
+  variant?: keyof typeof VARIANTS;
+  className?: string;
 }) {
   const busy = status === "signing" || status === "confirming";
-  const cls = variant === "primary" ? "btn-primary" : "btn-ghost";
   return (
-    <button className={`${cls} w-full`} onClick={onClick} disabled={disabled || busy}>
+    <button
+      className={`${VARIANTS[variant]} w-full ${className}`}
+      onClick={onClick}
+      disabled={disabled || busy}
+    >
       {busy ? (
         <>
           <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />

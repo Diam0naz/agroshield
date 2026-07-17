@@ -4,46 +4,37 @@ import { useAccount } from "wagmi";
 import { BuyPolicy } from "@/components/BuyPolicy";
 import { PolicyCard } from "@/components/PolicyCard";
 import { useMyPolicies } from "@/lib/usePolicies";
-import { SectionTitle, Empty } from "@/components/ui";
+import { PageHeader, Empty } from "@/components/ui";
 
 export default function FarmerPage() {
   const { address, isConnected } = useAccount();
   const { policies, isLoading, refetch } = useMyPolicies(address);
 
   return (
-    <div className="space-y-10">
-      <SectionTitle
+    <div>
+      <PageHeader
         title="Farmer"
-        desc="Insure your crop against drought. Buy a policy before your growing season starts, then settle it after the season ends to receive any payout."
+        desc="Quote a policy, pay the premium, and track your coverage through settlement."
       />
 
-      <BuyPolicy onBought={refetch} />
+      <div className="grid items-start gap-6 lg:grid-cols-[1.1fr_1fr]">
+        <BuyPolicy onBought={refetch} />
 
-      <section>
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold">My policies</h2>
-          <button className="btn-ghost" onClick={refetch}>
-            ↻ Refresh
-          </button>
-        </div>
-
-        {!isConnected ? (
-          <Empty>Connect your wallet to see your policies.</Empty>
-        ) : isLoading ? (
-          <Empty>Loading your policies…</Empty>
-        ) : policies.length === 0 ? (
-          <Empty>No policies yet — buy your first one above.</Empty>
-        ) : (
-          <div className="grid gap-4 md:grid-cols-2">
-            {policies
+        <div className="flex flex-col gap-4">
+          {!isConnected ? (
+            <Empty>Connect your wallet to see your policies.</Empty>
+          ) : isLoading ? (
+            <Empty>Loading your policies…</Empty>
+          ) : policies.length === 0 ? (
+            <Empty>No policies yet — buy your first one on the left.</Empty>
+          ) : (
+            policies
               .slice()
               .sort((a, b) => Number(b.tokenId - a.tokenId))
-              .map((p) => (
-                <PolicyCard key={p.tokenId.toString()} policy={p} onSettled={refetch} />
-              ))}
-          </div>
-        )}
-      </section>
+              .map((p) => <PolicyCard key={p.tokenId.toString()} policy={p} onSettled={refetch} />)
+          )}
+        </div>
+      </div>
     </div>
   );
 }

@@ -2,43 +2,115 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --font-sans: ui-sans-serif, system-ui, -apple-system, sans-serif;
-}
+@layer base {
+  body {
+    @apply bg-base font-sans text-ink antialiased;
+  }
 
-body {
-  @apply bg-soil-900 text-soil-50 antialiased;
-  background-image:
-    radial-gradient(60rem 60rem at 80% -10%, rgba(46, 158, 91, 0.12), transparent),
-    radial-gradient(50rem 50rem at -10% 20%, rgba(43, 127, 196, 0.1), transparent);
-  min-height: 100vh;
+  ::selection {
+    background: oklch(0.6 0.18 280 / 0.35);
+  }
+
+  ::-webkit-scrollbar {
+    height: 8px;
+    width: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: oklch(1 0 0 / 0.12);
+    border-radius: 8px;
+  }
 }
 
 @layer components {
+  /* ── Surfaces ─────────────────────────────────────────────────────────── */
   .card {
-    @apply rounded-2xl border border-white/10 bg-white/5 p-6 backdrop-blur;
+    @apply rounded-card border border-white/[0.07] bg-surface;
   }
-  .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold
-      transition disabled:cursor-not-allowed disabled:opacity-40;
+  .inset {
+    @apply rounded-xl border border-white/[0.09] bg-black/20;
   }
-  .btn-primary {
-    @apply btn bg-leaf-500 text-white hover:bg-leaf-600;
+
+  /* ── Typography ───────────────────────────────────────────────────────── */
+  .h-page {
+    @apply font-display text-[26px] font-bold tracking-tight;
   }
-  .btn-ghost {
-    @apply btn border border-white/15 bg-white/5 text-soil-50 hover:bg-white/10;
+  .h-section {
+    @apply font-display text-lg font-semibold;
   }
-  .input {
-    @apply w-full rounded-xl border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-white
-      outline-none placeholder:text-white/30 focus:border-leaf-500;
+  .h-card {
+    @apply text-base font-semibold;
   }
   .label {
-    @apply mb-1.5 block text-xs font-medium uppercase tracking-wide text-white/50;
+    @apply text-[11px] uppercase tracking-[0.04em] text-ink-dim;
   }
-  .stat {
-    @apply text-2xl font-bold tabular-nums text-white;
+  .stat-value {
+    @apply font-display text-[26px] font-bold;
   }
+
+  /* ── Controls ─────────────────────────────────────────────────────────── */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold
+      transition-colors disabled:cursor-not-allowed;
+  }
+  .btn-primary {
+    @apply btn bg-accent text-white hover:bg-accent/90
+      disabled:bg-white/[0.06] disabled:text-ink-ghost;
+  }
+  .btn-violet {
+    @apply btn bg-violet text-white hover:bg-violet/90
+      disabled:bg-white/[0.06] disabled:text-ink-ghost;
+  }
+  .btn-info {
+    @apply btn bg-info text-white hover:bg-info/90
+      disabled:bg-white/[0.06] disabled:text-ink-ghost;
+  }
+  .btn-ghost {
+    @apply btn border border-white/[0.12] bg-white/[0.07] text-ink hover:bg-white/[0.11]
+      disabled:cursor-not-allowed disabled:border-white/[0.08] disabled:bg-white/[0.04] disabled:text-ink-ghost;
+  }
+
+  .input {
+    @apply w-full rounded-[9px] border border-white/10 bg-black/20 px-3 py-2.5 text-sm text-ink
+      outline-none transition-colors placeholder:text-ink-ghost focus:border-accent;
+  }
+  /* Native date/number pickers on a dark surface */
+  .input::-webkit-calendar-picker-indicator {
+    filter: invert(0.7);
+    cursor: pointer;
+  }
+
   .pill {
-    @apply inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold;
+    @apply inline-flex items-center rounded-full px-2.5 py-[3px] text-[11px] font-semibold;
+  }
+
+  /* Segmented pill tab group (nav + deposit/withdraw toggle) */
+  .tabs {
+    @apply flex gap-1 rounded-xl bg-white/[0.04] p-1;
+  }
+  .tab {
+    @apply cursor-pointer rounded-[9px] px-4 py-2 text-[13.5px] font-semibold text-ink-muted transition-colors;
+  }
+  .tab-active {
+    @apply bg-white/10 text-white;
+  }
+
+  /* ── Banners ──────────────────────────────────────────────────────────── */
+  .banner {
+    @apply rounded-xl border px-3.5 py-3 text-[13px];
+  }
+  .banner-info {
+    @apply banner border-info/30 bg-info/10 text-info;
+  }
+  .banner-warn {
+    @apply banner border-warn/[0.35] bg-warn/[0.12] text-warn;
+  }
+  .banner-ok {
+    @apply banner border-ok/30 bg-ok/10 text-ok;
+  }
+  .banner-error {
+    @apply banner border-band-catastrophic/40 bg-band-catastrophic/10 text-band-catastrophic;
+  }
+  .banner-neutral {
+    @apply banner border-white/[0.08] bg-white/[0.04] text-ink-faint;
   }
 }

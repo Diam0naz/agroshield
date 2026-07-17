@@ -77,7 +77,7 @@ export function useTotalPolicies() {
   return useReadContract({ ...policyManager, functionName: "totalPolicies" });
 }
 
-/** Underwriter's vault position (shares + redeemable assets). */
+/** Underwriter's vault position (shares, full underlying value, and withdrawable amount). */
 export function useUnderwriterPosition() {
   const { address } = useAccount();
   const { data, refetch } = useReadContracts({
@@ -88,10 +88,32 @@ export function useUnderwriterPosition() {
       { ...riskPool, functionName: "maxRedeem", args: [address!] },
     ],
   });
+
+  const shares = data?.[0]?.result as bigint | undefined;
+
+  // Full value of the position, ignoring the free-capital withdrawal cap.
+  const { data: underlying } = useReadContract({
+    ...riskPool,
+    functionName: "convertToAssets",
+    args: [shares ?? 0n],
+    query: { enabled: shares !== undefined, refetchInterval: 15_000 },
+  });
+
+  const underlyingValue = underlying as bigint | undefined;
+
+  // Shares are minted 1:1 with USDC (same decimals, no offset), so value above the
+  // share count is accrued premium income.
+  const earned =
+    underlyingValue !== undefined && shares !== undefined && underlyingValue > shares
+      ? underlyingValue - shares
+      : 0n;
+
   return {
-    shares: data?.[0]?.result as bigint | undefined,
+    shares,
     maxWithdraw: data?.[1]?.result as bigint | undefined,
     maxRedeem: data?.[2]?.result as bigint | undefined,
+    underlyingValue,
+    earned,
     refetch,
   };
 }

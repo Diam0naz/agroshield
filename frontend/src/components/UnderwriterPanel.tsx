@@ -22,7 +22,6 @@ export function UnderwriterPanel() {
   const [amount, setAmount] = useState("");
   const parsed = parseUsdc(amount || "0");
 
-  // Preview shares for a deposit / assets for the position
   const { data: previewShares } = useReadContract({
     address: contracts.riskPool,
     abi: RiskPoolAbi,
@@ -49,19 +48,19 @@ export function UnderwriterPanel() {
 
   const needsApproval = tab === "deposit" && (usdc.allowance ?? 0n) < parsed && parsed > 0n;
 
-  const depositError =
+  const error =
     parsed <= 0n
-      ? "Enter an amount."
-      : usdc.balance !== undefined && parsed > usdc.balance
-        ? "Insufficient USDC balance."
-        : null;
+      ? "amount"
+      : tab === "deposit"
+        ? usdc.balance !== undefined && parsed > usdc.balance
+          ? "Insufficient USDC balance."
+          : null
+        : position.maxWithdraw !== undefined && parsed > position.maxWithdraw
+          ? "Exceeds your withdrawable free capital."
+          : null;
 
-  const withdrawError =
-    parsed <= 0n
-      ? "Enter an amount."
-      : position.maxWithdraw !== undefined && parsed > position.maxWithdraw
-        ? "Exceeds your redeemable free capital."
-        : null;
+  const blocked = error !== null;
+  const showError = error !== null && error !== "amount";
 
   function handleApprove() {
     approve.write({
@@ -90,16 +89,21 @@ export function UnderwriterPanel() {
     });
   }
 
+  const balanceLabel = tab === "deposit" ? "Wallet balance" : "Withdrawable";
+  const balanceValue = tab === "deposit" ? usdc.balance : position.maxWithdraw;
+
   const setMax = () => {
-    if (tab === "deposit" && usdc.balance !== undefined) setAmount(fmtRaw(usdc.balance));
-    if (tab === "withdraw" && position.maxWithdraw !== undefined)
-      setAmount(fmtRaw(position.maxWithdraw));
+    if (balanceValue !== undefined) setAmount(fmtRaw(balanceValue));
   };
 
+  const actionLabel = `${tab === "deposit" ? "Deposit" : "Withdraw"}${
+    parsed > 0n ? ` ${formatUsdc(parsed)}` : ""
+  }`;
+
   return (
-    <div className="card space-y-5">
-      {/* Tabs */}
-      <div className="flex gap-1 rounded-xl bg-black/30 p-1">
+    <div className="card p-[26px]">
+      {/* Mode toggle */}
+      <div className="tabs mb-5 w-fit">
         {(["deposit", "withdraw"] as Tab[]).map((t) => (
           <button
             key={t}
@@ -107,8 +111,8 @@ export function UnderwriterPanel() {
               setTab(t);
               setAmount("");
             }}
-            className={`flex-1 rounded-lg px-3 py-2 text-sm font-semibold capitalize transition ${
-              tab === t ? "bg-white/10 text-white" : "text-white/50 hover:text-white"
+            className={`tab px-3.5 py-[7px] text-[13px] capitalize ${
+              tab === t ? "tab-active" : "hover:text-ink"
             }`}
           >
             {t}
@@ -116,76 +120,73 @@ export function UnderwriterPanel() {
         ))}
       </div>
 
-      <div>
-        <div className="flex items-center justify-between">
-          <label className="label mb-0">Amount (USDC)</label>
-          <button className="text-xs text-leaf-400 hover:underline" onClick={setMax}>
-            Max:{" "}
-            {tab === "deposit" ? formatUsdc(usdc.balance, { symbol: false }) : formatUsdc(position.maxWithdraw, { symbol: false })}
-          </button>
-        </div>
-        <input
-          className="input mt-1.5"
-          inputMode="decimal"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))}
-          placeholder="0.00"
-        />
+      <label className="label">Amount (USDC)</label>
+      <input
+        className="mt-1.5 w-full rounded-[10px] border border-white/10 bg-black/20 p-3.5 font-display text-xl font-semibold text-ink outline-none transition-colors placeholder:text-ink-ghost focus:border-violet"
+        inputMode="decimal"
+        value={amount}
+        onChange={(e) => setAmount(e.target.value.replace(/[^0-9.]/g, ""))}
+        placeholder="0.00"
+      />
+
+      <div className="mt-4 flex justify-between text-[13px] text-ink-dim">
+        <span>{balanceLabel}</span>
+        <button className="font-semibold text-ink transition-colors hover:text-violet" onClick={setMax}>
+          {formatUsdc(balanceValue)}
+        </button>
       </div>
 
       {tab === "deposit" && parsed > 0n ? (
-        <div className="rounded-xl border border-white/10 bg-black/20 p-3 text-sm">
-          <div className="flex justify-between">
-            <span className="text-white/50">You receive</span>
-            <span className="font-medium">
-              {previewShares !== undefined ? `${fmtRaw(previewShares as bigint)} asUSDC shares` : "…"}
-            </span>
-          </div>
+        <div className="mt-3 flex justify-between text-[13px] text-ink-dim">
+          <span>You receive</span>
+          <span className="font-semibold text-ink">
+            {previewShares !== undefined ? `${fmtRaw(previewShares as bigint)} asUSDC` : "—"}
+          </span>
         </div>
       ) : null}
 
-      {tab === "withdraw" ? (
-        <Banner kind="info">
-          You can only withdraw <strong>free capital</strong> — funds reserved against active
-          policies stay locked until those policies settle or expire.
-        </Banner>
-      ) : null}
+      <div className="mt-5 flex flex-col gap-3">
+        {tab === "withdraw" ? (
+          <Banner kind="info">
+            Only <strong>free capital</strong> is withdrawable — funds reserved against active
+            policies stay locked until those policies settle or expire.
+          </Banner>
+        ) : null}
 
-      {(tab === "deposit" ? deposit.error : withdraw.error) ? (
-        <Banner kind="error">
-          {txErrorMessage(tab === "deposit" ? deposit.error : withdraw.error)}
-        </Banner>
-      ) : null}
-      {approve.error ? <Banner kind="error">{txErrorMessage(approve.error)}</Banner> : null}
+        {showError ? <Banner kind="warn">{error}</Banner> : null}
+        {approve.error ? <Banner kind="error">{txErrorMessage(approve.error)}</Banner> : null}
+        {deposit.error ? <Banner kind="error">{txErrorMessage(deposit.error)}</Banner> : null}
+        {withdraw.error ? <Banner kind="error">{txErrorMessage(withdraw.error)}</Banner> : null}
 
-      {!isConnected ? (
-        <Banner kind="info">Connect your wallet to underwrite.</Banner>
-      ) : tab === "deposit" ? (
-        needsApproval ? (
-          <TxButton status={approve.status} onClick={handleApprove} disabled={!!depositError}>
-            Approve {formatUsdc(parsed)}
-          </TxButton>
+        {!isConnected ? (
+          <Banner kind="info">Connect your wallet to underwrite.</Banner>
+        ) : tab === "deposit" ? (
+          needsApproval ? (
+            <TxButton status={approve.status} onClick={handleApprove} disabled={blocked} variant="violet">
+              Approve {formatUsdc(parsed)}
+            </TxButton>
+          ) : (
+            <TxButton status={deposit.status} onClick={handleDeposit} disabled={blocked} variant="violet">
+              {actionLabel}
+            </TxButton>
+          )
         ) : (
-          <TxButton status={deposit.status} onClick={handleDeposit} disabled={!!depositError}>
-            Deposit
+          <TxButton status={withdraw.status} onClick={handleWithdraw} disabled={blocked} variant="violet">
+            {actionLabel}
           </TxButton>
-        )
-      ) : (
-        <TxButton status={withdraw.status} onClick={handleWithdraw} disabled={!!withdrawError}>
-          Withdraw
-        </TxButton>
-      )}
+        )}
 
-      {deposit.status === "confirmed" && deposit.hash ? (
-        <Banner kind="success">
-          Deposited! <TxLink hash={deposit.hash} />
-        </Banner>
-      ) : null}
-      {withdraw.status === "confirmed" && withdraw.hash ? (
-        <Banner kind="success">
-          Withdrawn! <TxLink hash={withdraw.hash} />
-        </Banner>
-      ) : null}
+        {deposit.status === "confirmed" && deposit.hash ? (
+          <Banner kind="success">
+            Deposited! <TxLink hash={deposit.hash} />
+          </Banner>
+        ) : null}
+        {withdraw.status === "confirmed" && withdraw.hash ? (
+          <Banner kind="success">
+            Withdrawn! <TxLink hash={withdraw.hash} />
+          </Banner>
+        ) : null}
+      </div>
     </div>
   );
 }

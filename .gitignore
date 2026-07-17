@@ -26,6 +26,9 @@ frontend/build/
 frontend/next-env.d.ts
 frontend/.vercel
 
+# ─── Design handoff (local reference only, not part of the app) ──────────────
+**/AgroShield premium frontend/
+
 # ─── Misc ────────────────────────────────────────────────────────────────────
 .DS_Store
 coverage/

@@ -46,12 +46,13 @@ export function mm100ToMm(mm100: bigint | number): string {
 }
 
 // Payout bands (mm*100). Mirrors PayoutEngine defaults.
+// Colors follow the severity gradient token (high risk → safe).
 export const BANDS = [
-  { label: "Catastrophic drought", pct: 100, ltMm100: 12_500, color: "#b91c1c" },
-  { label: "Severe drought", pct: 75, ltMm100: 20_000, color: "#ea580c" },
-  { label: "Moderate drought", pct: 50, ltMm100: 27_500, color: "#d97706" },
-  { label: "Mild deficit", pct: 25, ltMm100: 35_000, color: "#ca8a04" },
-  { label: "No trigger", pct: 0, ltMm100: Infinity, color: "#16a34a" },
+  { label: "Catastrophic drought", short: "Catastrophic", pct: 100, ltMm100: 12_500, color: "oklch(0.60 0.20 322)" },
+  { label: "Severe drought", short: "Severe", pct: 75, ltMm100: 20_000, color: "oklch(0.62 0.19 298)" },
+  { label: "Moderate drought", short: "Moderate", pct: 50, ltMm100: 27_500, color: "oklch(0.63 0.18 272)" },
+  { label: "Mild deficit", short: "Mild", pct: 25, ltMm100: 35_000, color: "oklch(0.68 0.14 238)" },
+  { label: "No trigger", short: "No trigger", pct: 0, ltMm100: Infinity, color: "oklch(0.72 0.17 145)" },
 ] as const;
 
 export function bandForRainfall(mm100: number): (typeof BANDS)[number] {
